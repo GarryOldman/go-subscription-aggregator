@@ -1,0 +1,173 @@
+basePath: /
+definitions:
+  http.createUpdateReq:
+    properties:
+      end_date:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  http.errResp:
+    properties:
+      error:
+        type: string
+    type: object
+  http.listResp:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/http.subscriptionResp'
+        type: array
+      total:
+        type: integer
+    type: object
+  http.subscriptionResp:
+    properties:
+      end_date:
+        type: string
+      id:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API для управления подписками на сервисы.
+  title: Subscription Aggregator API (Go)
+  version: "1.0"
+paths:
+  /subscriptions:
+    get:
+      parameters:
+      - description: Filter by user UUID
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by service name
+        in: query
+        name: service_name
+        type: string
+      - description: Filter by month (YYYY-MM)
+        in: query
+        name: active_on
+        type: string
+      - description: Page size (default 50)
+        in: query
+        name: limit
+        type: integer
+      - description: Offset (default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.listResp'
+      summary: List subscriptions
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Subscription
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/http.createUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.subscriptionResp'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errResp'
+      summary: Create subscription
+      tags:
+      - subscriptions
+  /subscriptions/{id}:
+    delete:
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Delete subscription
+      tags:
+      - subscriptions
+    get:
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.subscriptionResp'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.errResp'
+      summary: Get subscription by ID
+      tags:
+      - subscriptions
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Subscription
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/http.createUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.subscriptionResp'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errResp'
+      summary: Update subscription
+      tags:
+      - subscriptions
+swagger: "2.0"
